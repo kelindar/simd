@@ -6,37 +6,35 @@
 
 package simd
 
-import "unsafe"
-
 func init() {
 	hardware = false
 }
 {{ range .Types }}
-func _{{.Type}}_sum(input unsafe.Pointer, result unsafe.Pointer, size uint64) {
+func _{{.Type}}_sum(input []{{.Type}}) {{.Type}} {
 	panic("simd: assembly not available")
 }
 
-func _{{.Type}}_min(input unsafe.Pointer, result unsafe.Pointer, size uint64) {
+func _{{.Type}}_min(input []{{.Type}}) {{.Type}} {
 	panic("simd: assembly not available")
 }
 
-func _{{.Type}}_max(input unsafe.Pointer, result unsafe.Pointer, size uint64) {
+func _{{.Type}}_max(input []{{.Type}}) {{.Type}} {
 	panic("simd: assembly not available")
 }
 
-func _{{.Type}}_add(input1 unsafe.Pointer, input2 unsafe.Pointer, output unsafe.Pointer, size uint64) {
+func _{{.Type}}_add(input1, input2, output []{{.Type}}) {
 	panic("simd: assembly not available")
 }
 
-func _{{.Type}}_sub(input1 unsafe.Pointer, input2 unsafe.Pointer, output unsafe.Pointer, size uint64) {
+func _{{.Type}}_sub(input1, input2, output []{{.Type}}) {
 	panic("simd: assembly not available")
 }
 
-func _{{.Type}}_mul(input1 unsafe.Pointer, input2 unsafe.Pointer, output unsafe.Pointer, size uint64) {
+func _{{.Type}}_mul(input1, input2, output []{{.Type}}) {
 	panic("simd: assembly not available")
 }
 
-func _{{.Type}}_div(input1 unsafe.Pointer, input2 unsafe.Pointer, output unsafe.Pointer, size uint64) {
+func _{{.Type}}_div(input1, input2, output []{{.Type}}) {
 	panic("simd: assembly not available")
 }
 {{ end }}

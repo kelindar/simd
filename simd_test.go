@@ -67,13 +67,20 @@ func rangeModes(fn func(mode string)) {
 	}
 }
 
+var (
+	hasHardware = hardware
+	hasAVX512   = avx512
+)
+
 // setMode changes the mode
 func setMode(mode string) {
 	switch mode {
 	case "simd":
-		hardware = avx2 || apple || neon
+		hardware = hasHardware
+		avx512 = hasAVX512
 	case "base":
 		hardware = false
+		avx512 = false
 	}
 }
 
