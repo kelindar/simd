@@ -1,10 +1,10 @@
 module github.com/kelindar/simd
 
-go 1.18
+go 1.27.0
 
 require (
-	github.com/klauspost/cpuid/v2 v2.0.12
 	github.com/stretchr/testify v1.7.1
+	golang.org/x/sys v0.41.0
 )
 
 require (

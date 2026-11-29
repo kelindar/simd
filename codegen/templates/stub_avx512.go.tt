@@ -1,0 +1,40 @@
+// Copyright (c) Roman Atachiants and contributors. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for details.
+
+//go:build noasm || !amd64
+// +build noasm !amd64
+
+package simd
+
+func init() {
+	avx512 = false
+}
+{{ range .Types }}
+func _{{.Type}}_sum_avx512(input []{{.Type}}) {{.Type}} {
+	panic("simd: assembly not available")
+}
+
+func _{{.Type}}_min_avx512(input []{{.Type}}) {{.Type}} {
+	panic("simd: assembly not available")
+}
+
+func _{{.Type}}_max_avx512(input []{{.Type}}) {{.Type}} {
+	panic("simd: assembly not available")
+}
+
+func _{{.Type}}_add_avx512(input1, input2, output []{{.Type}}) {
+	panic("simd: assembly not available")
+}
+
+func _{{.Type}}_sub_avx512(input1, input2, output []{{.Type}}) {
+	panic("simd: assembly not available")
+}
+
+func _{{.Type}}_mul_avx512(input1, input2, output []{{.Type}}) {
+	panic("simd: assembly not available")
+}
+
+func _{{.Type}}_div_avx512(input1, input2, output []{{.Type}}) {
+	panic("simd: assembly not available")
+}
+{{ end }}

@@ -3,20 +3,23 @@
 
 #include <stdint.h>
 
-{{ $Mode := .Mode }}
 {{ range .Types }}
 // ---------------------------------- {{.Name}} ----------------------------------
 
-void _{{.Type}}_sum({{.CType}} *input, {{.CType}} *result, uint64_t size) {
-    {{.CType}} sum = 0.0;
+// gocc: _{{.Type}}_sum(input []{{.Type}}) {{.Type}}
+// gocc-omit-cap: input
+{{.CType}} _{{.Type}}_sum({{.CType}} *input, uint64_t size) {
+    {{.CType}} sum = 0;
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; ++i) {
         sum += input[i];
     }
-    *result = sum;
+    return sum;
 }
 
-void _{{.Type}}_min({{.CType}} *input, {{.CType}} *result, uint64_t size) {
+// gocc: _{{.Type}}_min(input []{{.Type}}) {{.Type}}
+// gocc-omit-cap: input
+{{.CType}} _{{.Type}}_min({{.CType}} *input, uint64_t size) {
     {{.CType}} min = input[0];
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; i++) {
@@ -24,10 +27,12 @@ void _{{.Type}}_min({{.CType}} *input, {{.CType}} *result, uint64_t size) {
             min = input[i];
         }
     }
-    *result = min;
+    return min;
 }
 
-void _{{.Type}}_max({{.CType}} *input, {{.CType}} *result, uint64_t size) {
+// gocc: _{{.Type}}_max(input []{{.Type}}) {{.Type}}
+// gocc-omit-cap: input
+{{.CType}} _{{.Type}}_max({{.CType}} *input, uint64_t size) {
     {{.CType}} max = input[0];
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; i++) {
@@ -35,31 +40,39 @@ void _{{.Type}}_max({{.CType}} *input, {{.CType}} *result, uint64_t size) {
             max = input[i];
         }
     }
-    *result = max;
+    return max;
 }
 
-void _{{.Type}}_add({{.CType}} *input1, {{.CType}} *input2, {{.CType}} *output, uint64_t size) {
+// gocc: _{{.Type}}_add(input1, input2, output []{{.Type}})
+// gocc-omit-cap: input1, input2, output
+void _{{.Type}}_add({{.CType}} *input1, uint64_t input1_len, {{.CType}} *input2, uint64_t input2_len, {{.CType}} *output, uint64_t size) {
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; i++) {
         output[i] = input1[i] + input2[i];
     }
 }
 
-void _{{.Type}}_sub({{.CType}} *input1, {{.CType}} *input2, {{.CType}} *output, uint64_t size) {
+// gocc: _{{.Type}}_sub(input1, input2, output []{{.Type}})
+// gocc-omit-cap: input1, input2, output
+void _{{.Type}}_sub({{.CType}} *input1, uint64_t input1_len, {{.CType}} *input2, uint64_t input2_len, {{.CType}} *output, uint64_t size) {
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; i++) {
         output[i] = input1[i] - input2[i];
     }
 }
 
-void _{{.Type}}_mul({{.CType}} *input1, {{.CType}} *input2, {{.CType}} *output, uint64_t size) {
+// gocc: _{{.Type}}_mul(input1, input2, output []{{.Type}})
+// gocc-omit-cap: input1, input2, output
+void _{{.Type}}_mul({{.CType}} *input1, uint64_t input1_len, {{.CType}} *input2, uint64_t input2_len, {{.CType}} *output, uint64_t size) {
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; i++) {
         output[i] = input1[i] * input2[i];
     }
 }
 
-void _{{.Type}}_div({{.CType}} *input1, {{.CType}} *input2, {{.CType}} *output, uint64_t size) {
+// gocc: _{{.Type}}_div(input1, input2, output []{{.Type}})
+// gocc-omit-cap: input1, input2, output
+void _{{.Type}}_div({{.CType}} *input1, uint64_t input1_len, {{.CType}} *input2, uint64_t input2_len, {{.CType}} *output, uint64_t size) {
     #pragma clang loop vectorize(enable) interleave(enable)
     for (int i = 0; i < (int)size; i++) {
         output[i] = input1[i] / input2[i];

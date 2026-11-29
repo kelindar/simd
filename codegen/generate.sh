@@ -4,9 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 go run ./templates/main.go
 
-# requires gocc: go install github.com/kelindar/gocc/cmd/gocc@latest
-
-#gocc simd_avx2_amd64.c --arch avx2 -O3 --package simd --output ../
-#gocc simd_neon_arm64.c --arch neon -O3 --package simd --output ../
-#gocc simd_apple_arm64.c --arch apple -O3 --package simd --output ../
-
+# generate assembly using gocc
+go run github.com/mhr3/gocc/cmd/gocc@v0.31.2 simd.c --arch avx2 -O3 --package simd --output ../ -s _avx2_amd64
+go run github.com/mhr3/gocc/cmd/gocc@v0.31.2 simd.c --arch avx512 -O3 --package simd --output ../ -s _avx512_amd64 --function-suffix _avx512 -m avx512bw -m avx512vl
+go run github.com/mhr3/gocc/cmd/gocc@v0.31.2 simd.c --arch arm64 -O3 --package simd --output ../ -s _neon_arm64

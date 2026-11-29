@@ -5,16 +5,24 @@ package simd
 
 //go:generate sh -c "cd ./codegen && ./generate.sh"
 import (
-	"runtime"
-
-	"github.com/klauspost/cpuid/v2"
+	"golang.org/x/sys/cpu"
 )
 
 var (
-	avx2  = cpuid.CPU.Supports(cpuid.AVX2) && cpuid.CPU.Supports(cpuid.FMA3)
-	apple = runtime.GOARCH == "arm64" && runtime.GOOS == "darwin"
-neon  = runtime.GOARCH == "arm64" && !apple
-	hardware = avx2 || apple || neon
+	avx2 = cpu.X86.HasAVX2 && cpu.X86.HasFMA
+
+	// The AVX-512 kernels are built for the F, DQ, BW and VL subsets.
+	//
+	// VPOPCNTDQ is asked for although no kernel uses it. It keeps the kernels
+	// off the first processors with AVX-512 (Skylake-X, Cascade Lake, Cooper
+	// Lake), which lack it and which lower the clock of a core that runs any
+	// 512-bit instruction: on a Xeon Platinum 8275CL from 3.6 to 3.1 GHz, which
+	// made the code around the kernels 16% slower. They use the AVX2 kernels.
+	avx512 = cpu.X86.HasAVX512 && cpu.X86.HasAVX512DQ && cpu.X86.HasAVX512BW &&
+		cpu.X86.HasAVX512VL && cpu.X86.HasAVX512VPOPCNTDQ
+
+	neon     = cpu.ARM64.HasASIMD
+	hardware = avx512 || avx2 || neon
 )
 
 // Number represents a number constraint for SIMD operations

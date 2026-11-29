@@ -77,6 +77,18 @@ func TestSIMDFallback(t *testing.T) {
 	}
 }
 
+func TestSIMDAVX2(t *testing.T) {
+	if !avx512 {
+		t.Skip("AVX-512 not active; TestSIMDOps already covers the non-AVX-512 path")
+	}
+	prev := avx512
+	avx512 = false
+	defer func() { avx512 = prev }()
+	for _, tc := range suites() {
+		t.Run(tc.name, tc.testOps)
+	}
+}
+
 func benchmarkOps[T Number](b *testing.B, typ string, fn ops[T]) {
 	result := make([]Result, 0, 64)
 	for _, count := range []int{256, 4096, 16384} {
@@ -158,10 +170,12 @@ func testOps[T Number](t *testing.T, fn ops[T]) {
 }
 
 func withHardwareDisabled(fn func()) {
-	prev := hardware
+	prevHardware, prevAVX512 := hardware, avx512
 	hardware = false
+	avx512 = false
 	defer func() {
-		hardware = prev
+		hardware = prevHardware
+		avx512 = prevAVX512
 	}()
 	fn()
 }

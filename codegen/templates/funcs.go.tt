@@ -2,39 +2,46 @@
 // Licensed under the MIT license. See LICENSE file in the project root for details.
 
 package simd
-
-import "unsafe"
 {{ range .Types }}
 // ---------------------------------- {{.Name}} ----------------------------------
 
 // Sum{{.Name}}s sums up all of the elements of the slice and returns the value
-func Sum{{.Name}}s(input []{{.Type}}) (out {{.Type}}) {
+func Sum{{.Name}}s(input []{{.Type}}) {{.Type}} {
 	switch {
+	case avx512:
+		_ = input[0]
+		return _{{.Type}}_sum_avx512(input)
 	case hardware:
-		_{{.Type}}_sum(unsafe.Pointer(&input[0]), unsafe.Pointer(&out), uint64(len(input)))
-		return
+		_ = input[0]
+		return _{{.Type}}_sum(input)
 	default:
 		return sum(input)
 	}
 }
 
 // Min{{.Name}}s returns the smallest element value in the slice
-func Min{{.Name}}s(input []{{.Type}}) (out {{.Type}}) {
+func Min{{.Name}}s(input []{{.Type}}) {{.Type}} {
 	switch {
+	case avx512:
+		_ = input[0]
+		return _{{.Type}}_min_avx512(input)
 	case hardware:
-		_{{.Type}}_min(unsafe.Pointer(&input[0]), unsafe.Pointer(&out), uint64(len(input)))
-		return
+		_ = input[0]
+		return _{{.Type}}_min(input)
 	default:
 		return min(input)
 	}
 }
 
 // Max{{.Name}}s returns the largest element value in the slice
-func Max{{.Name}}s(input []{{.Type}}) (out {{.Type}}) {
+func Max{{.Name}}s(input []{{.Type}}) {{.Type}} {
 	switch {
+	case avx512:
+		_ = input[0]
+		return _{{.Type}}_max_avx512(input)
 	case hardware:
-		_{{.Type}}_max(unsafe.Pointer(&input[0]), unsafe.Pointer(&out), uint64(len(input)))
-		return
+		_ = input[0]
+		return _{{.Type}}_max(input)
 	default:
 		return max(input)
 	}
@@ -43,8 +50,13 @@ func Max{{.Name}}s(input []{{.Type}}) (out {{.Type}}) {
 // Add{{.Name}}s adds input1 to input2 and writes back the result into dst slice
 func Add{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 	switch {
+	case avx512:
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_add_avx512(input1, input2, dst)
+		return dst
 	case hardware:
-		_{{.Type}}_add(unsafe.Pointer(&input1[0]), unsafe.Pointer(&input2[0]), unsafe.Pointer(&(dst)[0]), uint64(len(dst)))
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_add(input1, input2, dst)
 		return dst
 	}
 	return add(dst, input1, input2)
@@ -53,8 +65,13 @@ func Add{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 // Sub{{.Name}}s subtracts input2 from input1 and writes back the result into dst slice
 func Sub{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 	switch {
+	case avx512:
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_sub_avx512(input1, input2, dst)
+		return dst
 	case hardware:
-		_{{.Type}}_sub(unsafe.Pointer(&input1[0]), unsafe.Pointer(&input2[0]), unsafe.Pointer(&(dst)[0]), uint64(len(dst)))
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_sub(input1, input2, dst)
 		return dst
 	}
 	return sub(dst, input1, input2)
@@ -63,8 +80,13 @@ func Sub{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 // Mul{{.Name}}s multiplies input1 by input2 and writes back the result into dst slice
 func Mul{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 	switch {
+	case avx512:
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_mul_avx512(input1, input2, dst)
+		return dst
 	case hardware:
-		_{{.Type}}_mul(unsafe.Pointer(&input1[0]), unsafe.Pointer(&input2[0]), unsafe.Pointer(&(dst)[0]), uint64(len(dst)))
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_mul(input1, input2, dst)
 		return dst
 	}
 	return mul(dst, input1, input2)
@@ -73,8 +95,13 @@ func Mul{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 // Div{{.Name}}s divides input1 by input2 and writes back the result into dst slice
 func Div{{.Name}}s(dst, input1, input2 []{{.Type}}) []{{.Type}} {
 	switch {
+	case avx512:
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_div_avx512(input1, input2, dst)
+		return dst
 	case hardware:
-		_{{.Type}}_div(unsafe.Pointer(&input1[0]), unsafe.Pointer(&input2[0]), unsafe.Pointer(&(dst)[0]), uint64(len(dst)))
+		_, _, _ = input1[0], input2[0], dst[0]
+		_{{.Type}}_div(input1, input2, dst)
 		return dst
 	}
 	return div(dst, input1, input2)

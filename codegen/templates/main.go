@@ -6,7 +6,6 @@ package main
 import (
 	"embed"
 	_ "embed"
-	"fmt"
 	"os"
 	"text/template"
 )
@@ -36,12 +35,13 @@ var types = []Type{
 }
 
 func main() {
-	genCode("amd64", "avx2")
-	genCode("arm64", "neon")
-	genCode("arm64", "apple")
+	genCode("simd.c")
 	genFuncs("simd", "../simd_funcs.go")
 
 	if err := execute("../simd_stub.go", "stub.go", "---", "---"); err != nil {
+		panic(err)
+	}
+	if err := execute("../simd_avx512_stub.go", "stub_avx512.go", "---", "---"); err != nil {
 		panic(err)
 	}
 }
@@ -53,9 +53,9 @@ func genFuncs(arch, dst string) {
 	}
 }
 
-// Generates the underling code for vectorization and companions
-func genCode(arch, mode string) {
-	if err := execute(fmt.Sprintf("simd_%s_%s.c", mode, arch), "source.c", arch, mode); err != nil {
+// Generates the underlying code for vectorization and companions
+func genCode(dst string) {
+	if err := execute(dst, "source.c", "---", "---"); err != nil {
 		panic(err)
 	}
 }
@@ -72,7 +72,7 @@ func execute(dst, src, arch, mode string) error {
 		return err
 	}
 
-	out, err := os.OpenFile(dst, os.O_RDWR|os.O_CREATE|os.O_TRUNC, os.ModePerm)
+	out, err := os.OpenFile(dst, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
 	if err != nil {
 		return err
 	}
